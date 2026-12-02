@@ -1,0 +1,18 @@
+This directory is intended for project-specific (private) libraries.
+
+PlatformIO sources libraries from this folder automatically, so you don't need
+to list them in `lib_deps` in `platformio.ini`.
+
+Each library should be in its own sub-folder:
+
+```
+lib/
+├── MyLibrary/
+│   ├── src/
+│   │   ├── MyLibrary.h
+│   │   └── MyLibrary.cpp
+│   └── library.json   (optional, library metadata)
+└── README
+```
+
+See https://docs.platformio.org/page/librarymanager/index.html

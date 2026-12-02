@@ -1,0 +1,6 @@
+This directory is intended for PlatformIO Test Runner and project tests.
+
+Unit testing is a software testing method by which individual units of
+source code are tested to determine if they are ready for use.
+
+See https://docs.platformio.org/page/plus/unit-testing.html
