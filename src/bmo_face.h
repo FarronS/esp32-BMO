@@ -33,6 +33,12 @@ public:
     // Переключение эмоции. Не блокирует: запускает плавный переход.
     void setEmotion(EmotionState state);
 
+    // Показать произвольное сообщение на указанное время (не блокирует).
+    void say(const char* text, uint32_t now, uint32_t durationMs);
+
+    // Показать случайную фразу для текущей (или следующей) эмоции.
+    void sayRandom(uint32_t now);
+
     // Текущая эмоция (во время перехода — ещё старая).
     EmotionState emotion() const { return _emotion; }
 
@@ -47,11 +53,13 @@ private:
     void drawCrying(uint32_t now);
     void drawAngry(uint32_t now);
     void drawDizzy(uint32_t now);
+    void drawMessage(uint32_t now);
     void drawShutter();
 
     // --- обновление анимации ---
     void updateBlink(uint32_t now);
     void updateGaze(uint32_t now);
+    void updateMessage(uint32_t now);
 
     // --- векторные примитивы ---
     void fillEllipse(int16_t cx, int16_t cy, int16_t rx, int16_t ry, uint16_t color);
@@ -98,4 +106,10 @@ private:
     // Лёгкое смещение всего лица в Idle (следует за взглядом).
     int16_t  _swayX = 0;
     int16_t  _swayY = 0;
+
+    // Редкие реплики BMO.
+    const char* _message      = nullptr;
+    uint32_t    _messageStart = 0;
+    uint32_t    _messageUntil = 0;
+    uint32_t    _nextMessage  = 0;
 };

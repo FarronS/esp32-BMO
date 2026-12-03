@@ -29,6 +29,87 @@ constexpr uint32_t TRANSITION_HALF_MS = 110;
 // Свои имена цветов, чтобы модуль зависел только от Adafruit_GFX.
 constexpr uint16_t DARK = 0; // тёмные элементы лица
 constexpr uint16_t GLOW = 1; // светящийся фон
+
+// --------------------------------------------------------------------------
+// Редкие реплики BMO. Стандартный шрифт Adafruit не умеет кириллицу,
+// поэтому фразы записаны латиницей (транслит).
+// --------------------------------------------------------------------------
+
+const char* const MSG_IDLE[] = {
+    "PRIVET!",
+    "KAK DELA?",
+    "YA BMO!",
+    "DAVAI DRUZHIT?",
+    "CHTO DELAEM?",
+    "MNE SKUCHNO...",
+    "PISHU-PISHU!"
+};
+
+const char* const MSG_HAPPY[] = {
+    "URA!",
+    "HA-HA!",
+    "YA RAD!",
+    "KLASS!",
+    "DAI PYAT!",
+    "SMESHNO!"
+};
+
+const char* const MSG_CRYING[] = {
+    "MNE GRUSTNO...",
+    "YA PLACHU...",
+    "NE UKHODI...",
+    "OBIDNO..."
+};
+
+const char* const MSG_ANGRY[] = {
+    "NE TROGAI!",
+    "KHVATIT!",
+    "YA ZLYUS!",
+    "GRRR!"
+};
+
+const char* const MSG_DIZZY[] = {
+    "VSE KRUGOM...",
+    "GDE YA?",
+    "CHTO SLUCHILOS?",
+    "GOLOVA..."
+};
+
+const char* pickMessage(EmotionState state)
+{
+    const char* const* pool = MSG_IDLE;
+    int count = (int)(sizeof(MSG_IDLE) / sizeof(MSG_IDLE[0]));
+
+    switch (state)
+    {
+    case EmotionState::Happy:
+        pool = MSG_HAPPY;
+        count = (int)(sizeof(MSG_HAPPY) / sizeof(MSG_HAPPY[0]));
+        break;
+
+    case EmotionState::Crying:
+        pool = MSG_CRYING;
+        count = (int)(sizeof(MSG_CRYING) / sizeof(MSG_CRYING[0]));
+        break;
+
+    case EmotionState::Angry:
+        pool = MSG_ANGRY;
+        count = (int)(sizeof(MSG_ANGRY) / sizeof(MSG_ANGRY[0]));
+        break;
+
+    case EmotionState::Dizzy:
+        pool = MSG_DIZZY;
+        count = (int)(sizeof(MSG_DIZZY) / sizeof(MSG_DIZZY[0]));
+        break;
+
+    case EmotionState::Idle:
+    default:
+        break;
+    }
+
+    return pool[random(0, count)];
+}
+
 } // namespace
 
 BmoFace::BmoFace(Adafruit_GFX &gfx) : _gfx(gfx)
@@ -52,6 +133,13 @@ void BmoFace::reset(uint32_t now)
     _gazeX = _gazeY = 0.0f;
     _targetX = _targetY = 0.0f;
     _nextGaze = now + random(800, 2000);
+
+    _swayX = _swayY = 0;
+
+    _message = nullptr;
+    _messageStart = 0;
+    _messageUntil = 0;
+    _nextMessage = now + random(4000, 9000);
 }
 
 void BmoFace::setEmotion(EmotionState state)
@@ -60,6 +148,7 @@ void BmoFace::setEmotion(EmotionState state)
     if (state == _pending) return;
 
     _pending = state;
+    _message = nullptr;
 
     // Перезапускаем «шторку» с текущего положения, а не ждём, пока
     // доиграет предыдущий переход. Так частые нажатия кнопки остаются
@@ -72,6 +161,22 @@ void BmoFace::setEmotion(EmotionState state)
 
     _blinkActive = false;
     _blink = 0.0f;
+}
+
+void BmoFace::say(const char* text, uint32_t now, uint32_t durationMs)
+{
+    if (text == nullptr || text[0] == '\0') return;
+
+    _message = text;
+    _messageStart = now;
+    _messageUntil = now + durationMs;
+}
+
+void BmoFace::sayRandom(uint32_t now)
+{
+    _message = pickMessage(_transition ? _pending : _emotion);
+    _messageStart = now;
+    _messageUntil = now + random(2200, 3500);
 }
 
 void BmoFace::update(uint32_t now)
@@ -95,6 +200,7 @@ void BmoFace::update(uint32_t now)
             {
                 _emotion = _pending;
                 _emotionStart = now;
+                _nextMessage = now + random(800, 2500);
             }
             _shutter = 1.0f - (float)(t - TRANSITION_HALF_MS) / (float)TRANSITION_HALF_MS;
         }
@@ -105,6 +211,7 @@ void BmoFace::update(uint32_t now)
             {
                 _emotion = _pending;
                 _emotionStart = now;
+                _nextMessage = now + random(800, 2500);
             }
             _shutter = 0.0f;
             _nextBlink = now + random(3000, 5000);
@@ -117,6 +224,7 @@ void BmoFace::update(uint32_t now)
     }
 
     updateGaze(now);
+    updateMessage(now);
     drawFace(now);
 }
 
@@ -202,6 +310,80 @@ void BmoFace::updateGaze(uint32_t now)
     _swayY = (int16_t)lroundf(_gazeY * 0.4f);
 }
 
+void BmoFace::updateMessage(uint32_t now)
+{
+    // Закончилась текущая реплика.
+    if (_message != nullptr && (int32_t)(now - _messageUntil) >= 0)
+    {
+        _message = nullptr;
+        _nextMessage = now + random(9000, 22000);
+    }
+
+    // Пора сказать что-нибудь новое.
+    if (_message == nullptr && !_transition &&
+        (int32_t)(now - _nextMessage) >= 0)
+    {
+        _message = pickMessage(_emotion);
+        _messageStart = now;
+        _messageUntil = now + random(2200, 3500);
+    }
+}
+
+void BmoFace::drawMessage(uint32_t now)
+{
+    if (_message == nullptr) return;
+    if ((int32_t)(now - _messageUntil) >= 0) return;
+
+    // Пузырь появляется и исчезает, «вырастая» снизу.
+    constexpr int16_t FULL_H = 18;
+    constexpr uint32_t ANIM_MS = 120;
+
+    uint32_t elapsed = now - _messageStart;
+    uint32_t remaining = _messageUntil - now;
+
+    int16_t h = FULL_H;
+
+    if (elapsed < ANIM_MS)
+    {
+        h = (int16_t)((float)FULL_H * (float)elapsed / (float)ANIM_MS);
+    }
+    else if (remaining < ANIM_MS)
+    {
+        h = (int16_t)((float)FULL_H * (float)remaining / (float)ANIM_MS);
+    }
+
+    if (h < 2) h = 2;
+
+    const int16_t x = 3;
+    const int16_t w = SCREEN_W - 6;
+    const int16_t bottom = FACE_Y + FACE_H - 2;
+    const int16_t y = bottom - h;
+
+    _gfx.fillRoundRect(x, y, w, h, 4, DARK);
+
+    // Хвостик пузыря, когда он полностью раскрыт.
+    if (h >= FULL_H - 2)
+    {
+        _gfx.fillTriangle(58, y, 70, y, 64, y - 5, DARK);
+    }
+
+    if (h < 14) return;
+
+    // Текст светлый на тёмном пузыре.
+    _gfx.setTextSize(1);
+    _gfx.setTextColor(GLOW);
+
+    int16_t bx, by;
+    uint16_t bw, bh;
+    _gfx.getTextBounds(_message, 0, 0, &bx, &by, &bw, &bh);
+
+    int16_t tx = x + (w - (int16_t)bw) / 2 - bx;
+    int16_t ty = y + (h - (int16_t)bh) / 2 - by;
+
+    _gfx.setCursor(tx, ty);
+    _gfx.print(_message);
+}
+
 void BmoFace::drawFace(uint32_t now)
 {
     _gfx.fillScreen(DARK);
@@ -224,6 +406,7 @@ void BmoFace::drawFace(uint32_t now)
     default:                     drawIdle();        break;
     }
 
+    drawMessage(now);
     drawShutter();
 }
 

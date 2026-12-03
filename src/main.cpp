@@ -77,6 +77,12 @@ static void selectEmotion(EmotionState state, uint32_t now, uint32_t holdMs)
     currentEmotion = state;
     emotionUntilMs = (holdMs > 0) ? (now + holdMs) : 0;
 
+    // Сразу после смены эмоции BMO может сказать что-то в тему.
+    if (state != EmotionState::Idle)
+    {
+        face.sayRandom(now);
+    }
+
     Serial.printf("Emotion: %u\n", (unsigned)state);
 }
 

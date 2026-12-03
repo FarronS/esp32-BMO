@@ -17,7 +17,9 @@
   прямоугольники) — без больших битмапов, экономия RAM;
 - кнопка **BOOT (GPIO9)** включает/выключает `Happy`;
 - `Crying`, `Angry` и `Dizzy` появляются сами раз в 12–24 с и через
-  несколько секунд возвращаются в `Idle`.
+  несколько секунд возвращаются в `Idle`;
+- BMO периодически говорит короткую фразу в тёмном «пузыре» внизу экрана,
+  привязанную к текущей эмоции (латиницей — стандартный шрифт без кириллицы).
 
 ### Эмоции
 
@@ -38,6 +40,8 @@ BmoFace face(display);          // display — любой Adafruit_GFX (SSD1306/
 
 face.reset(millis());           // сброс в Idle
 face.setEmotion(EmotionState::Happy);  // неблокирующий переход
+face.say("PRIVET!", millis(), 2500);   // произвольная реплика
+face.sayRandom(millis());       // случайная фраза для текущей эмоции
 face.update(millis());          // вызывать каждый кадр
 display.display();              // модуль рисует в буфер, показ — снаружи
 ```
@@ -134,6 +138,8 @@ pio device monitor      # монитор порта (115200)
 | Антидребезг кнопки | `src/main.cpp`, `BTN_DEBOUNCE_MS` |
 | Интервал моргания | `src/bmo_face.cpp`, `random(3000, 5000)` в `updateBlink()` |
 | Как часто взгляд гуляет | `src/bmo_face.cpp`, `random(3500, 8000)` в `updateGaze()` |
+| Фразы BMO | `src/bmo_face.cpp`, массивы `MSG_IDLE`, `MSG_HAPPY`, `MSG_CRYING`, `MSG_ANGRY`, `MSG_DIZZY` |
+| Как часто BMO говорит | `src/bmo_face.cpp`, `random(9000, 22000)` в `updateMessage()` |
 | Добавить эмоцию | `src/bmo_face.h` — `EmotionState`; `bmo_face.cpp` — `drawXxx()` |
 | Скорость монитора | `platformio.ini`, `monitor_speed` и `Serial.begin(...)` |
 | Добавить библиотеку | `platformio.ini`, `lib_deps` (или положить в `lib/`) |
