@@ -19,7 +19,7 @@
 - `Crying`, `Angry` и `Dizzy` появляются сами раз в 12–24 с и через
   несколько секунд возвращаются в `Idle`;
 - BMO периодически говорит короткую фразу в тёмном «пузыре» внизу экрана,
-  привязанную к текущей эмоции (латиницей — стандартный шрифт без кириллицы).
+  привязанную к текущей эмоции (встроенный кириллический шрифт 6×8).
 
 ### Эмоции
 
@@ -139,6 +139,7 @@ pio device monitor      # монитор порта (115200)
 | Интервал моргания | `src/bmo_face.cpp`, `random(3000, 5000)` в `updateBlink()` |
 | Как часто взгляд гуляет | `src/bmo_face.cpp`, `random(3500, 8000)` в `updateGaze()` |
 | Фразы BMO | `src/bmo_face.cpp`, массивы `MSG_IDLE`, `MSG_HAPPY`, `MSG_CRYING`, `MSG_ANGRY`, `MSG_DIZZY` |
+| Кириллический шрифт | `src/bmo_face.cpp`, `RU_FONT[41][8]` (6×8) |
 | Как часто BMO говорит | `src/bmo_face.cpp`, `random(9000, 22000)` в `updateMessage()` |
 | Добавить эмоцию | `src/bmo_face.h` — `EmotionState`; `bmo_face.cpp` — `drawXxx()` |
 | Скорость монитора | `platformio.ini`, `monitor_speed` и `Serial.begin(...)` |

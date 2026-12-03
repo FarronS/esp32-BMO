@@ -75,6 +75,9 @@ private:
     void drawSteam(uint32_t now);
     void drawWater(int16_t top, uint32_t now);
     void drawFallingTear(int16_t x, int16_t fromY, int16_t toY, uint32_t now, float phase);
+    void drawRuGlyph(uint8_t index, int16_t x, int16_t y, uint16_t color);
+    int16_t ruTextWidth(const char* text);
+    void drawRuText(const char* text, int16_t x, int16_t y, uint16_t color);
 
     Adafruit_GFX &_gfx;
 

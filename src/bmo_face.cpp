@@ -36,44 +36,120 @@ constexpr uint16_t GLOW = 1; // светящийся фон
 // --------------------------------------------------------------------------
 
 const char* const MSG_IDLE[] = {
-    "PRIVET!",
-    "KAK DELA?",
-    "YA BMO!",
-    "DAVAI DRUZHIT?",
-    "CHTO DELAEM?",
-    "MNE SKUCHNO...",
-    "PISHU-PISHU!"
+    "ПРИВЕТ!",
+    "КАК ДЕЛА?",
+    "Я БМО!",
+    "ДАВАЙ ДРУЖИТЬ?",
+    "ЧТО ДЕЛАЕМ?",
+    "МНЕ СКУЧНО...",
+    "ПИУ-ПИУ!"
 };
 
 const char* const MSG_HAPPY[] = {
-    "URA!",
-    "HA-HA!",
-    "YA RAD!",
-    "KLASS!",
-    "DAI PYAT!",
-    "SMESHNO!"
+    "УРА!",
+    "ХА-ХА!",
+    "Я РАД!",
+    "КЛАСС!",
+    "ДАЙ ПЯТЬ!",
+    "СМЕШНО!"
 };
 
 const char* const MSG_CRYING[] = {
-    "MNE GRUSTNO...",
-    "YA PLACHU...",
-    "NE UKHODI...",
-    "OBIDNO..."
+    "МНЕ ГРУСТНО...",
+    "Я ПЛАЧУ...",
+    "НЕ УХОДИ...",
+    "ОБИДНО..."
 };
 
 const char* const MSG_ANGRY[] = {
-    "NE TROGAI!",
-    "KHVATIT!",
-    "YA ZLYUS!",
-    "GRRR!"
+    "НЕ ТРОГАЙ!",
+    "ХВАТИТ!",
+    "Я ЗЛЮСЬ!",
+    "ГРРР!"
 };
 
 const char* const MSG_DIZZY[] = {
-    "VSE KRUGOM...",
-    "GDE YA?",
-    "CHTO SLUCHILOS?",
-    "GOLOVA..."
+    "ВСЁ КРУГОМ...",
+    "ГДЕ Я?",
+    "ЧТО СЛУЧИЛОСЬ?",
+    "ГОЛОВА..."
 };
+
+// --------------------------------------------------------------------------
+// Компактный кириллический шрифт 6x8 (сгенерирован из Arial Bold).
+// Таблица: А..Я, Ё, пробел, ! ? . , - : ;
+// Каждая строка — 6 бит, младший бит = левый пиксель.
+// --------------------------------------------------------------------------
+
+constexpr uint8_t RU_FONT_W = 6;
+constexpr uint8_t RU_FONT_H = 8;
+constexpr int16_t RU_ADVANCE = 7;
+
+const uint8_t RU_FONT[41][8] PROGMEM = {
+    { 0x00, 0x04, 0x0A, 0x0A, 0x0A, 0x1F, 0x11, 0x00 }, // А
+    { 0x00, 0x3E, 0x02, 0x1E, 0x22, 0x22, 0x1E, 0x00 }, // Б
+    { 0x00, 0x3E, 0x22, 0x1E, 0x22, 0x22, 0x1E, 0x00 }, // В
+    { 0x00, 0x1E, 0x02, 0x02, 0x02, 0x02, 0x02, 0x00 }, // Г
+    { 0x00, 0x3C, 0x24, 0x24, 0x24, 0x22, 0x3F, 0x21 }, // Д
+    { 0x00, 0x1E, 0x02, 0x1E, 0x02, 0x02, 0x1E, 0x00 }, // Е
+    { 0x00, 0x2B, 0x2A, 0x2A, 0x1C, 0x2A, 0x09, 0x00 }, // Ж
+    { 0x00, 0x1E, 0x11, 0x0C, 0x10, 0x11, 0x0E, 0x00 }, // З
+    { 0x00, 0x12, 0x1A, 0x1A, 0x16, 0x16, 0x12, 0x00 }, // И
+    { 0x0C, 0x12, 0x1A, 0x1A, 0x16, 0x16, 0x12, 0x00 }, // Й
+    { 0x00, 0x1A, 0x0A, 0x0A, 0x06, 0x0A, 0x12, 0x00 }, // К
+    { 0x00, 0x1E, 0x12, 0x12, 0x12, 0x12, 0x13, 0x00 }, // Л
+    { 0x00, 0x36, 0x36, 0x36, 0x36, 0x2A, 0x2A, 0x00 }, // М
+    { 0x00, 0x12, 0x12, 0x1E, 0x12, 0x12, 0x12, 0x00 }, // Н
+    { 0x00, 0x1E, 0x33, 0x21, 0x21, 0x33, 0x1E, 0x00 }, // О
+    { 0x00, 0x1E, 0x12, 0x12, 0x12, 0x12, 0x12, 0x00 }, // П
+    { 0x00, 0x1E, 0x12, 0x12, 0x0E, 0x02, 0x02, 0x00 }, // Р
+    { 0x00, 0x1E, 0x23, 0x01, 0x01, 0x23, 0x1E, 0x00 }, // С
+    { 0x00, 0x1F, 0x04, 0x04, 0x04, 0x04, 0x04, 0x00 }, // Т
+    { 0x00, 0x11, 0x11, 0x0A, 0x0C, 0x04, 0x06, 0x00 }, // У
+    { 0x00, 0x08, 0x3E, 0x09, 0x09, 0x3E, 0x08, 0x00 }, // Ф
+    { 0x00, 0x0A, 0x0A, 0x04, 0x04, 0x0A, 0x0A, 0x00 }, // Х
+    { 0x00, 0x22, 0x22, 0x22, 0x22, 0x22, 0x3E, 0x20 }, // Ц
+    { 0x00, 0x12, 0x12, 0x12, 0x1E, 0x10, 0x10, 0x00 }, // Ч
+    { 0x00, 0x12, 0x12, 0x12, 0x12, 0x12, 0x3E, 0x00 }, // Ш
+    { 0x00, 0x12, 0x12, 0x12, 0x12, 0x12, 0x3E, 0x20 }, // Щ
+    { 0x00, 0x07, 0x04, 0x3C, 0x04, 0x04, 0x3C, 0x00 }, // Ъ
+    { 0x00, 0x02, 0x02, 0x1E, 0x12, 0x12, 0x1E, 0x00 }, // Ы
+    { 0x00, 0x02, 0x02, 0x1E, 0x22, 0x22, 0x1E, 0x00 }, // Ь
+    { 0x00, 0x1E, 0x21, 0x3C, 0x20, 0x31, 0x1E, 0x00 }, // Э
+    { 0x00, 0x32, 0x0A, 0x0E, 0x0A, 0x0A, 0x32, 0x00 }, // Ю
+    { 0x00, 0x1E, 0x12, 0x1E, 0x14, 0x14, 0x12, 0x00 }, // Я
+    { 0x14, 0x1E, 0x02, 0x1E, 0x02, 0x02, 0x1E, 0x00 }, // Ё
+    { 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00 }, // пробел
+    { 0x00, 0x01, 0x01, 0x01, 0x01, 0x01, 0x01, 0x00 }, // !
+    { 0x00, 0x06, 0x09, 0x08, 0x06, 0x02, 0x02, 0x00 }, // ?
+    { 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x01, 0x00 }, // .
+    { 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x01, 0x01 }, // ,
+    { 0x00, 0x00, 0x00, 0x00, 0x07, 0x00, 0x00, 0x00 }, // -
+    { 0x00, 0x00, 0x02, 0x00, 0x00, 0x00, 0x02, 0x00 }, // :
+    { 0x00, 0x00, 0x02, 0x00, 0x00, 0x00, 0x02, 0x02 }, // ;
+};
+
+// Индекс глифа по Unicode-коду. Возвращает -1 для неизвестного символа.
+int ruGlyphIndex(uint32_t cp)
+{
+    if (cp >= 0x410 && cp <= 0x42F) return (int)(cp - 0x410); // А..Я
+    if (cp == 0x401) return 32;                               // Ё
+    if (cp >= 0x430 && cp <= 0x44F) return (int)(cp - 0x430); // а..я
+    if (cp == 0x451) return 32;                               // ё
+
+    switch (cp)
+    {
+    case ' ': return 33;
+    case '!': return 34;
+    case '?': return 35;
+    case '.': return 36;
+    case ',': return 37;
+    case '-': return 38;
+    case ':': return 39;
+    case ';': return 40;
+    default:  return -1;
+    }
+}
 
 const char* pickMessage(EmotionState state)
 {
@@ -370,18 +446,98 @@ void BmoFace::drawMessage(uint32_t now)
     if (h < 14) return;
 
     // Текст светлый на тёмном пузыре.
-    _gfx.setTextSize(1);
-    _gfx.setTextColor(GLOW);
+    int16_t tw = ruTextWidth(_message);
+    int16_t tx = x + (w - tw) / 2;
+    int16_t ty = y + (h - (int16_t)RU_FONT_H) / 2;
 
-    int16_t bx, by;
-    uint16_t bw, bh;
-    _gfx.getTextBounds(_message, 0, 0, &bx, &by, &bw, &bh);
+    drawRuText(_message, tx, ty, GLOW);
+}
 
-    int16_t tx = x + (w - (int16_t)bw) / 2 - bx;
-    int16_t ty = y + (h - (int16_t)bh) / 2 - by;
+void BmoFace::drawRuGlyph(uint8_t index, int16_t x, int16_t y, uint16_t color)
+{
+    if (index >= 41) return;
 
-    _gfx.setCursor(tx, ty);
-    _gfx.print(_message);
+    for (uint8_t row = 0; row < RU_FONT_H; row++)
+    {
+        uint8_t bits = pgm_read_byte(&RU_FONT[index][row]);
+        if (bits == 0) continue;
+
+        for (uint8_t col = 0; col < RU_FONT_W; col++)
+        {
+            if (bits & (1u << col))
+            {
+                _gfx.drawPixel(x + col, y + row, color);
+            }
+        }
+    }
+}
+
+int16_t BmoFace::ruTextWidth(const char* text)
+{
+    if (text == nullptr) return 0;
+
+    const uint8_t* p = reinterpret_cast<const uint8_t*>(text);
+    int16_t count = 0;
+
+    while (*p)
+    {
+        uint8_t b = *p++;
+
+        if (b < 0x80)
+        {
+            count++;
+        }
+        else if ((b & 0xE0) == 0xC0)
+        {
+            if (*p) { p++; count++; }
+        }
+        else if ((b & 0xF0) == 0xE0)
+        {
+            if (p[0] && p[1]) { p += 2; count++; }
+        }
+    }
+
+    return (count > 0) ? (int16_t)(count * RU_ADVANCE - 1) : 0;
+}
+
+void BmoFace::drawRuText(const char* text, int16_t x, int16_t y, uint16_t color)
+{
+    if (text == nullptr) return;
+
+    const uint8_t* p = reinterpret_cast<const uint8_t*>(text);
+
+    while (*p)
+    {
+        uint32_t cp;
+        uint8_t b = *p++;
+
+        if (b < 0x80)
+        {
+            cp = b;
+        }
+        else if ((b & 0xE0) == 0xC0)
+        {
+            if (*p == 0) break;
+            cp = ((uint32_t)(b & 0x1F) << 6) | (uint32_t)(*p++ & 0x3F);
+        }
+        else if ((b & 0xF0) == 0xE0)
+        {
+            if (p[0] == 0 || p[1] == 0) break;
+            cp = ((uint32_t)(b & 0x0F) << 12)
+                 | ((uint32_t)(p[0] & 0x3F) << 6)
+                 | (uint32_t)(p[1] & 0x3F);
+            p += 2;
+        }
+        else
+        {
+            continue;
+        }
+
+        int gi = ruGlyphIndex(cp);
+        drawRuGlyph((uint8_t)((gi >= 0) ? gi : 35), x, y, color);
+
+        x += RU_ADVANCE;
+    }
 }
 
 void BmoFace::drawFace(uint32_t now)
