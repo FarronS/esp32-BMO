@@ -28,6 +28,7 @@
 
 #include <Wire.h>
 #include <Adafruit_SSD1306.h>
+#include <string.h>
 
 #include "bmo_face.h"
 
@@ -42,8 +43,14 @@
 #define BTN_PIN       9
 #define LED_PIN       8
 
-// ~50 Гц запросов кадров; реальная частота ограничена скоростью I2C.
-#define FRAME_MS      20
+// Верхняя граница частоты кадров. Отрисовка и передача по I2C обычно
+// занимают больше времени, поэтому этот лимит почти не тормозит.
+#define FRAME_MS      16
+
+// Скорость шины I2C. SSD1306 формально держит 400 кГц, но на коротких
+// проводах keychain-платы стабильно работает и 800 кГц — это заметно
+// ускоряет передачу кадра. Если появятся артефакты, снизьте до 400000.
+#define I2C_CLOCK     800000UL
 
 // Сколько держится радость после нажатия кнопки.
 #define HAPPY_HOLD_MS 8000
@@ -55,10 +62,77 @@
 // Антидребезг кнопки: состояние должно продержаться столько миллисекунд.
 #define BTN_DEBOUNCE_MS 25
 
-Adafruit_SSD1306 display(SCREEN_WIDTH, SCREEN_HEIGHT, &Wire, OLED_RESET);
+// clkAfter = 400 кГц: библиотека не будет откатывать шину на 100 кГц
+// после каждого кадра.
+Adafruit_SSD1306 display(SCREEN_WIDTH, SCREEN_HEIGHT, &Wire, OLED_RESET,
+                          I2C_CLOCK, I2C_CLOCK);
 BmoFace face(display);
 
 static bool displayOk = false;
+
+// --------------------------------------------------------------------------
+// Частичное обновление экрана.
+// Полный кадр 128x64 по I2C — это 1024 байта (~23 мс на 400 кГц), из-за чего
+// анимация выглядит дёрганой. Вместо этого запоминаем прошлый кадр и шлём
+// только те страницы (по 8 пикселей высоты), которые реально изменились.
+// --------------------------------------------------------------------------
+static uint8_t shadow[SCREEN_HEIGHT / 8][SCREEN_WIDTH];
+static bool    shadowValid = false;
+
+// Отправить одну страницу (128 байт) в SSD1306.
+static void sendPage(uint8_t page, const uint8_t* data)
+{
+    // Задаём окно: колонки 0..127, одна страница.
+    Wire.beginTransmission(OLED_ADDR);
+    Wire.write((uint8_t)0x00);        // поток команд
+    Wire.write((uint8_t)0x21);        // COLUMNADDR
+    Wire.write((uint8_t)0);
+    Wire.write((uint8_t)(SCREEN_WIDTH - 1));
+    Wire.write((uint8_t)0x22);        // PAGEADDR
+    Wire.write(page);
+    Wire.write(page);
+    Wire.endTransmission();
+
+    // Данные страницы. Буфер Wire по умолчанию 128 байт, поэтому шлём
+    // кусками по 127 байт (плюс управляющий байт 0x40).
+    uint16_t offset = 0;
+    while (offset < SCREEN_WIDTH)
+    {
+        uint16_t chunk = SCREEN_WIDTH - offset;
+        if (chunk > 127) chunk = 127;
+
+        Wire.beginTransmission(OLED_ADDR);
+        Wire.write((uint8_t)0x40);    // поток данных
+        Wire.write(data + offset, chunk);
+        Wire.endTransmission();
+
+        offset += chunk;
+    }
+}
+
+// Показать буфер, передав только изменившиеся страницы.
+static void flushDisplay()
+{
+    if (!displayOk) return;
+
+    uint8_t* buf = display.getBuffer();
+    if (buf == nullptr) return;
+
+    for (uint8_t page = 0; page < (SCREEN_HEIGHT / 8); page++)
+    {
+        const uint8_t* src = buf + (uint16_t)page * SCREEN_WIDTH;
+
+        if (shadowValid && memcmp(shadow[page], src, SCREEN_WIDTH) == 0)
+        {
+            continue;                 // страница не изменилась
+        }
+
+        sendPage(page, src);
+        memcpy(shadow[page], src, SCREEN_WIDTH);
+    }
+
+    shadowValid = true;
+}
 
 // Какая эмоция сейчас выбрана и когда её пора вернуть в Idle.
 static EmotionState currentEmotion  = EmotionState::Idle;
@@ -82,8 +156,6 @@ static void selectEmotion(EmotionState state, uint32_t now, uint32_t holdMs)
     {
         face.sayRandom(now);
     }
-
-    Serial.printf("Emotion: %u\n", (unsigned)state);
 }
 
 // Возвращает true ровно один раз — в момент подтверждённого нажатия.
@@ -113,9 +185,13 @@ void setup()
     pinMode(BTN_PIN, INPUT_PULLUP);
 
     Serial.begin(115200);
+    // Не блокировать цикл, если USB-монитор не подключён.
+    Serial.setTxTimeoutMs(0);
 
     Wire.begin(I2C_SDA, I2C_SCL);
-    Wire.setClock(400000); // быстрый кадр: 128x64 ≈ 23 мс по I2C
+    Wire.setClock(I2C_CLOCK);
+    // Не зависать надолго, если дисплей вдруг не ответит.
+    Wire.setTimeOut(20);
 
     displayOk = display.begin(SSD1306_SWITCHCAPVCC, OLED_ADDR);
 
@@ -125,7 +201,11 @@ void setup()
         return;
     }
 
+    // begin() мог выставить другую частоту — возвращаем быструю.
+    Wire.setClock(I2C_CLOCK);
+
     display.clearDisplay();
+    shadowValid = false;
 
     uint32_t now = millis();
     face.reset(now);
@@ -208,5 +288,5 @@ void loop()
     }
 
     face.update(now);
-    display.display();
+    flushDisplay();
 }

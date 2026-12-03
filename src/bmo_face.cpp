@@ -224,7 +224,9 @@ void BmoFace::setEmotion(EmotionState state)
     if (state == _pending) return;
 
     _pending = state;
-    _message = nullptr;
+
+    // Текущую реплику не обрываем: пусть пузырь спокойно доиграет,
+    // иначе текст пропадает «на полуслове» при каждой смене эмоции.
 
     // Перезапускаем «шторку» с текущего положения, а не ждём, пока
     // доиграет предыдущий переход. Так частые нажатия кнопки остаются
@@ -252,7 +254,7 @@ void BmoFace::sayRandom(uint32_t now)
 {
     _message = pickMessage(_transition ? _pending : _emotion);
     _messageStart = now;
-    _messageUntil = now + random(2200, 3500);
+    _messageUntil = now + random(3500, 5500);
 }
 
 void BmoFace::update(uint32_t now)
@@ -401,7 +403,7 @@ void BmoFace::updateMessage(uint32_t now)
     {
         _message = pickMessage(_emotion);
         _messageStart = now;
-        _messageUntil = now + random(2200, 3500);
+        _messageUntil = now + random(3500, 5500);
     }
 }
 
